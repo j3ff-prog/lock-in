@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lock in</title>
+<meta name="theme-color" content="#0f1620">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+  <header><h1>Lock in</h1><p id="why" class="soft"></p></header>
+  <p id="note" role="status"></p>
+
+  <div id="today" class="view">
+    <section>
+      <div class="stats">
+        <p><b id="left">–</b><span id="leftLbl">days to 1 February</span></p>
+        <p><b id="streak">0</b>day streak</p>
+      </div>
+      <div id="grid" role="img"></div>
+      <p class="soft">Green: all five done. Amber: all five, some at minimum. One missed day keeps your streak. Two in a row reset it.</p>
+    </section>
+    <section>
+      <div class="head">
+        <h2 id="dayTitle"></h2>
+        <div><button id="bT">Today</button> <button id="bY">Yesterday</button></div>
+      </div>
+      <p id="count" class="soft"></p>
+      <div id="items"></div>
+    </section>
+  </div>
+
+  <div id="train" class="view" hidden>
+    <div id="days" role="group" aria-label="Day of week"></div>
+    <section><h2 id="planTitle"></h2><p id="planHint" class="soft"></p></section>
+    <div id="cards"></div>
+    <p class="soft">Your V line and abs show as belly fat drops. Training builds them, food and walking uncover them. This can take longer than February. Stop any exercise that causes sharp pain.</p>
+  </div>
+
+  <div id="progress" class="view" hidden>
+    <section>
+      <h2>Weekly check-in</h2>
+      <p class="soft">Do one now, then every Sunday. Measure your waist at the navel, in the morning, before eating.</p>
+      <label>Waist (cm)<input id="waist" type="number" inputmode="decimal" min="40" max="200" step="0.5"></label>
+      <label>Money earned from side work since last check-in (KES)<input id="money" type="number" inputmode="numeric" min="0"></label>
+      <label>What slipped?<input id="slip" maxlength="300"></label>
+      <label>One thing I'll change this week<input id="change" maxlength="300"></label>
+      <button id="saveCheck">Save check-in</button>
+      <div id="checks"></div>
+    </section>
+  </div>
+
+  <div id="settings" class="view" hidden>
+    <section>
+      <h2>Reminders</h2>
+      <p id="pushState" class="soft"></p>
+      <div class="times">
+        <label>Morning<select id="t0"></select></label>
+        <label>Midday<select id="t1"></select></label>
+        <label>Evening<select id="t2"></select></label>
+      </div>
+      <button id="pushOn" class="primary">Turn on reminders</button>
+      <button id="pushTest" hidden>Send a test</button>
+      <button id="pushOff" hidden>Turn off</button>
+    </section>
+    <section>
+      <h2>Install</h2>
+      <button id="install" hidden>Install Lock in</button>
+      <p class="soft">Android: Chrome menu, then "Install app" or "Add to Home screen". iPhone: Safari Share button, then "Add to Home Screen". iPhone reminders only work from the installed app.</p>
+    </section>
+    <section>
+      <h2>Your reason</h2>
+      <label>Why this matters<textarea id="reason" rows="3" maxlength="500"></textarea></label>
+      <label>Career skill this month<input id="skill" maxlength="80"></label>
+      <button id="saveWhy">Save</button>
+    </section>
+    <section>
+      <h2>Backup</h2>
+      <p class="soft">Your log lives only on this device. Export it now and then.</p>
+      <button id="export">Export backup</button>
+      <label>Restore from backup<input id="import" type="file" accept="application/json"></label>
+    </section>
+  </div>
+</main>
+<nav>
+  <a href="#today">Today</a><a href="#train">Training</a><a href="#progress">Progress</a><a href="#settings">Settings</a>
+</nav>
+<script src="/plan.js"></script>
+<script src="/figures.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
