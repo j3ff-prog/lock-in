@@ -17,13 +17,14 @@
   <p id="note" role="status"></p>
 
   <div id="today" class="view">
+    <a id="due" href="#progress" hidden></a>
     <section>
       <div class="stats">
-        <p><b id="left">–</b><span id="leftLbl">days to 1 February</span></p>
+        <p><b id="left">–</b><span id="leftLbl">of 30 days</span></p>
         <p><b id="streak">0</b>day streak</p>
       </div>
       <div id="grid" role="img"></div>
-      <p class="soft">Green: all five done. Amber: all five, some at minimum. One missed day keeps your streak. Two in a row reset it.</p>
+      <p class="soft">Green: everything done. Amber: everything, some at minimum. Two missed days in a row reset the streak.</p>
     </section>
     <section>
       <div class="head">
@@ -44,14 +45,25 @@
 
   <div id="progress" class="view" hidden>
     <section>
-      <h2>Weekly check-in</h2>
-      <p class="soft">Do one now, then every Sunday. Measure your waist at the navel, in the morning, before eating.</p>
-      <label>Waist (cm)<input id="waist" type="number" inputmode="decimal" min="40" max="200" step="0.5"></label>
-      <label>Money earned from side work since last check-in (KES)<input id="money" type="number" inputmode="numeric" min="0"></label>
-      <label>What slipped?<input id="slip" maxlength="300"></label>
-      <label>One thing I'll change this week<input id="change" maxlength="300"></label>
-      <button id="saveCheck">Save check-in</button>
-      <div id="checks"></div>
+      <h2>Your progress</h2>
+      <div id="results"></div>
+    </section>
+    <section>
+      <h2>Test day</h2>
+      <p class="soft">Days 1, 5, 10, 15, 20, 25 and 30. Test in the morning, before training. Count clean reps only; 0 is fine. Saving your first test starts Day 1.</p>
+      <label>Full push-ups in a row<input id="floor" type="number" inputmode="numeric" min="0"></label>
+      <label>Incline push-ups, hands on a table<input id="inc" type="number" inputmode="numeric" min="0"></label>
+      <label>Plank hold (seconds)<input id="hold" type="number" inputmode="numeric" min="0"></label>
+      <label>Backpack curls, same bag and load every time<input id="curls" type="number" inputmode="numeric" min="0"></label>
+      <label>Waist at the navel (cm)<input id="waist" type="number" inputmode="decimal" min="40" max="200" step="0.5"></label>
+      <button id="saveTest" class="primary">Save test</button>
+    </section>
+    <section>
+      <h2>Photos</h2>
+      <p class="soft">Same spot, same light, same distance, relaxed, no flexing. They stay on this phone.</p>
+      <label>Front<input id="front" type="file" accept="image/*"></label>
+      <label>Side<input id="side" type="file" accept="image/*"></label>
+      <div id="photos"></div>
     </section>
   </div>
 
@@ -76,7 +88,6 @@
     <section>
       <h2>Your reason</h2>
       <label>Why this matters<textarea id="reason" rows="3" maxlength="500"></textarea></label>
-      <label>Career skill this month<input id="skill" maxlength="80"></label>
       <button id="saveWhy">Save</button>
     </section>
     <section>

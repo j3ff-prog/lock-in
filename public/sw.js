@@ -1,5 +1,5 @@
 importScripts('/plan.js');
-const CACHE = 'lockin-v1';
+const CACHE = 'lockin-v2';
 const FILES = ['/', '/styles.css', '/plan.js', '/figures.js', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/badge.png'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
@@ -16,14 +16,16 @@ self.addEventListener('fetch', (e) => {
 });
 
 async function message() {
-  const now = new Date(), hour = now.getHours(), plan = WEEK[now.getDay()];
-  let done = 0;
-  try { done = Object.keys((await loadState()).days[dayKey(now)] || {}).length; } catch {}
-  if (done >= 5) return ['All five done', 'Good day. Get to bed on time.'];
-  if (hour < 11) return ['Today: ' + plan.n, 'Minimum is 10 push-ups and 10 backpack curls. Start now.'];
-  if (hour < 17) return ['Midday check', done + ' of 5 done. Make your money move and eat your protein.'];
-  if (now.getDay() === 0) return ['Sunday check-in', 'Measure your waist in the morning, log your week, and tick today.'];
-  return [(5 - done) + ' of 5 still open', 'Minimum versions count. Do them before bed.'];
+  const now = new Date(), hour = now.getHours();
+  let state = { days: {}, settings: {}, tests: {} };
+  try { state = await loadState(); } catch {}
+  const done = ['train', 'walk', 'food', 'sleep'].filter((i) => (state.days[dayKey(now)] || {})[i]).length;
+  const rest = now.getDay() === 0;
+  if (!state.settings.start) return ['Start Day 1', 'Open the app and do your first test.'];
+  if (done >= 4) return ['All done', 'Good day. Get to bed on time.'];
+  if (hour < 11) return [rest ? 'Rest day' : 'Training day', rest ? 'Take your walk.' : 'Minimum is 1 set of everything. Start now.'];
+  if (hour < 17) return ['Midday check', done + ' of 4 done. Eat your protein.'];
+  return [(4 - done) + ' of 4 still open', 'Minimum versions count. Do them before bed.'];
 }
 
 self.addEventListener('push', (e) => e.waitUntil(message().then(([title, body]) =>

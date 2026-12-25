@@ -1,5 +1,10 @@
 // Shared by the page and the service worker: the training plan and on-device storage.
 self.EX = {
+  incline: { n: 'Incline push-up', m: ['chest', 'triceps', 'shoulders', 'abs'], d: ['Hands on a sturdy table, bed frame or chair against a wall. The higher your hands, the easier.', 'Body straight from head to heels, chest to the edge.', 'Push up. When 12 reps feel easy, use something lower.'] },
+  knee: { n: 'Knee push-up', m: ['chest', 'triceps'], d: ['Knees on a folded towel, hands a bit wider than shoulders.', 'Straight line from head to knees.', 'Lower your chest close to the floor, then push up.'] },
+  negative: { n: 'Slow lowering push-up', m: ['chest', 'triceps', 'abs'], d: ['Start at the top of a full push-up.', 'Lower as slowly as you can, aiming for 5 seconds.', 'Put your knees down, get back to the top, repeat. This builds your first full reps fastest.'] },
+  close: { n: 'Close-grip incline push-up', m: ['triceps', 'chest'], d: ['Hands on a table or bed, shoulder width or slightly closer.', 'Elbows brush your ribs on the way down.', 'Push up.'] },
+  press: { n: 'Backpack shoulder press', m: ['shoulders', 'triceps'], d: ['Hold a loaded backpack at your chest with both hands.', 'Press it straight overhead without arching your back.', 'Lower slowly.'] },
   pushup: { n: 'Push-up', m: ['chest', 'triceps', 'shoulders', 'abs'], d: ['Hands a bit wider than shoulders, body in one straight line.', 'Lower until your chest is a fist from the floor.', 'Push up without letting your hips sag. Too hard? Put your hands on a bed or chair.'] },
   decline: { n: 'Decline push-up', m: ['chest', 'shoulders', 'triceps'], d: ['Feet on a sturdy chair against a wall, hands on the floor.', 'Lower your chest slowly, 2 to 3 seconds.', 'Push up hard. Targets the upper chest.'] },
   diamond: { n: 'Diamond push-up', m: ['triceps', 'chest'], d: ['Hands under your chest, thumbs and index fingers touching.', 'Keep elbows close to your ribs.', 'Start on your knees if you cannot do 5 clean ones.'] },
@@ -17,18 +22,21 @@ self.EX = {
   split: { n: 'Split squat', m: ['legs'], d: ['One foot forward, one back.', 'Drop the back knee towards the floor, chest tall.', 'Push up through the front foot. Legs are your biggest muscles, so this helps burn fat.'] },
   walk: { n: 'Brisk walk, 30 minutes', m: ['legs'], d: ['Walk fast enough that talking takes some effort.'] },
 };
-const PUSH = [['pushup', '3 × 8–15'], ['decline', '3 × 6–12'], ['diamond', '3 × 5–10'], ['dip', '3 × 8–12'], ['reverse', '3 × 10–15'], ['plank', '3 × 30–45 sec']];
-const PULL = [['row', '4 × 10–15 each arm'], ['curl', '4 × 10–15 each arm'], ['towel', '3 × 20 sec hold'], ['bicycle', '3 × 12 each side'], ['sidedip', '3 × 8 each side']];
-const CORE = [['walk', '30 min'], ['reverse', '3 × 12–15'], ['legraise', '3 × 8–12'], ['bicycle', '3 × 15 each side'], ['sidedip', '3 × 10 each side'], ['climber', '3 × 30 sec'], ['split', '3 × 8–12 each leg']];
-self.WEEK = [
-  { n: 'Rest and walk', x: [['walk', '30 min, easy pace']] },
-  { n: 'Chest and triceps', x: PUSH },
-  { n: 'Back and biceps', x: PULL },
-  { n: 'Abs, V line and walk', x: CORE },
-  { n: 'Chest, shoulders and triceps', x: [['pushup', '4 × 8–15'], ['pike', '3 × 6–10'], ['decline', '3 × 6–12'], ['dip', '3 × 8–12'], ['diamond', '2 × max clean reps'], ['legraise', '3 × 8–12']] },
-  { n: 'Back, biceps and obliques', x: [...PULL, ['climber', '3 × 30 sec']] },
-  { n: 'Abs, V line and walk', x: CORE },
-];
+// Built from your latest test, so it starts where you are and gets harder as you improve.
+self.PHASES = ['Build the base (days 1–10)', 'Add volume (days 11–20)', 'Push hard (days 21–30)'];
+self.phaseFor = (day) => (day > 20 ? 2 : day > 10 ? 1 : 0);
+self.planFor = (dow, day, floorMax) => {
+  const ph = phaseFor(day), sets = [2, 3, 4][ph] + '';
+  const x = (id, reps) => [id, sets + ' × ' + reps];
+  const main = floorMax < 5 ? [x('incline', '6–12'), ['negative', sets + ' × 3 slow reps'], x('knee', '5–10')]
+    : floorMax < 12 ? [['pushup', sets + ' × ' + Math.max(3, Math.round(floorMax * 0.6))], x('incline', '10–15'), ['negative', sets + ' × 4 slow reps']]
+    : [x('pushup', '8–15'), x('decline', '6–12'), x('diamond', '5–10')];
+  const chest = { n: 'Chest and triceps', x: [...main, x('close', '6–10'), x('reverse', '8–12'), x('plank', '20–40 sec')] };
+  const back = { n: 'Back and biceps', x: [x('row', '10–15 each arm'), x('curl', '8–15 each arm'), x('towel', '20 sec hold'), x('press', '8–12'), x('bicycle', '8–12 each side')] };
+  const core = { n: 'Abs and V line', x: [x('reverse', '10–15'), x('legraise', '6–12'), x('bicycle', '10–15 each side'), x('sidedip', '6–10 each side'), x('climber', '20–30 sec'), x('split', '8–12 each leg')] };
+  const rest = { n: 'Rest and walk', x: [] };
+  return [rest, chest, back, core, chest, back, core][dow];
+};
 
 self.dayKey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
